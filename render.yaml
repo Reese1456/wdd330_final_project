@@ -1,0 +1,23 @@
+# Render Blueprint — deploys LiftLore as a static site.
+#
+# config.js is gitignored (it holds API keys), so it is never pushed. Instead,
+# the build command below regenerates config.js on each deploy from environment
+# variables set in the Render dashboard. This keeps keys out of the repo while
+# still letting the static front-end import them at runtime.
+#
+# NOTE: any key shipped to a static site is publicly visible in the browser.
+# These free-tier keys are fine to expose; move to a backend proxy if that ever
+# changes.
+services:
+  - name: wdd330-final-project
+    type: web
+    runtime: static
+    staticPublishPath: ./
+    buildCommand: |
+      printf "export const EXERCISEDB_KEY = '%s';\nexport const USDA_API_KEY = '%s';\n" "$EXERCISEDB_KEY" "$USDA_API_KEY" > config.js
+    envVars:
+      # Values are entered in the Render dashboard, not committed here.
+      - key: EXERCISEDB_KEY
+        sync: false
+      - key: USDA_API_KEY
+        sync: false
