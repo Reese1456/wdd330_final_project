@@ -2,7 +2,7 @@
 // to localStorage, and a running macro summary. Unlocks the Macro Master badge
 // once a full day (4+ entries) is logged.
 
-import { toast, showBadgeUnlock } from "./ui.js";
+import { showBadgeUnlock } from "./ui.js";
 
 const STORAGE_KEY = "liftlore_food_log";
 const SEARCH_DEBOUNCE_MS = 400;
@@ -25,7 +25,7 @@ export default function initNutrition({ player, api, onProfileChange }) {
     fat: document.getElementById("macro-fat"),
   };
 
-  let entries = loadEntries();
+  const entries = loadEntries();
   let debounceTimer = null;
 
   // The stored log carries its own date so it resets at midnight on load.

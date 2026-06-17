@@ -5,6 +5,8 @@
 //
 // Macro values are reported per 100 g of the food (FDC's standard basis).
 
+import { sortByRelevance } from "../utils/relevance.js";
+
 const BASE_URL = "https://api.nal.usda.gov/fdc/v1/foods/search";
 
 // USDA nutrient numbers (stable codes, same across all food data types)
@@ -38,7 +40,11 @@ export default class NutritionAPI {
     const cacheKey = q.toLowerCase();
     if (this.cache.has(cacheKey)) return this.cache.get(cacheKey);
 
-    const foods = this.isLive ? await this.#fetchLive(q) : mockFoods(q);
+    const raw = this.isLive ? await this.#fetchLive(q) : mockFoods(q);
+    // USDA returns matches in its own relevance order, which still scatters the
+    // common variant (e.g. "apple, raw") below packaged/processed entries.
+    // Re-rank by closeness of the description to the query.
+    const foods = sortByRelevance(raw, q);
     this.cache.set(cacheKey, foods);
     return foods;
   }

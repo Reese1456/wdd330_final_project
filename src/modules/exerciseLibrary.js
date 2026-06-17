@@ -34,7 +34,11 @@ export default function initExerciseLibrary({ api, onExerciseSelected }) {
       grid.innerHTML = `<li class="search-empty">No exercises in this group.</li>`;
       return;
     }
-    for (const ex of exercises) {
+    // Browse order is otherwise whatever the API/mock returns; sort a copy
+    // alphabetically so a group is predictable to scan. (Copy, not in place —
+    // the source array may be the cached mock dataset.)
+    const sorted = [...exercises].sort((a, b) => a.name.localeCompare(b.name));
+    for (const ex of sorted) {
       const li = document.createElement("li");
       li.className = "exercise-card";
       li.tabIndex = 0;

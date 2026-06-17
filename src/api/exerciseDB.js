@@ -2,6 +2,8 @@
 // configured, so the app works before the RapidAPI key exists and during
 // development without burning the 10 req/day free tier.
 
+import { sortByRelevance } from "../utils/relevance.js";
+
 const BASE_URL = "https://edb-with-videos-and-images-by-ascendapi.p.rapidapi.com";
 const API_HOST = "edb-with-videos-and-images-by-ascendapi.p.rapidapi.com";
 const CACHE_PREFIX = "liftlore_cache_";
@@ -55,10 +57,10 @@ export default class ExerciseDB {
   async searchByName(query) {
     const q = query.trim().toLowerCase();
     if (!this.isLive) {
-      return MOCK_EXERCISES.filter((ex) => ex.name.includes(q));
+      return sortByRelevance(MOCK_EXERCISES, q);
     }
     const data = await this.#fetchCached(`/api/v1/exercises?name=${encodeURIComponent(q)}&limit=10`);
-    return toArray(data).map(normalize);
+    return sortByRelevance(toArray(data).map(normalize), q);
   }
 
   async getByMuscle(group) {
